@@ -86,6 +86,9 @@ p { margin: 0; max-width: 66ch; }
 code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
 :not(pre) > code { background: var(--chip); padding: 1px 6px; border-radius: 4px; }
 .sa { color: var(--saffron); }
+/* the word Tricolour as a flag chip: Tri saffron, col white, our green, on dark grey (same in both themes) */
+.tri { display: inline-block; background: #2a2e35; border-radius: 0.2em; padding: 0.02em 0.2em 0.08em; line-height: 1.02; white-space: nowrap; }
+.tri .t { color: #ff9933; } .tri .c { color: #ffffff; } .tri .o { color: #2fae24; }
 
 section { padding-block: 64px; border-top: 1px solid var(--line); }
 section .head { display: grid; gap: 10px; margin-bottom: 28px; }
@@ -199,7 +202,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
 <nav class="top" aria-label="Sections">
   <div class="wrap">
-    <a class="brand" href="#top">RAISE'26 <span class="sa">Tricolour</span> Wall</a>
+    <a class="brand" href="#top">RAISE'26 <span class="tri" aria-label="Tricolour"><span class="t">Tri</span><span class="c">col</span><span class="o">our</span></span> Wall</a>
     <div class="links">
       <a href="#start">Get started</a>
       <a href="#task">Task</a>
@@ -217,7 +220,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
   <div class="wrap grid">
     <div class="text">
       <div class="eyebrow">RAISE'26 · BITS Pilani, Hyderabad Campus · Robot learning challenge</div>
-      <h1>By Republic Day, teach a robot to raise the <span class="sa">Tricolour</span></h1>
+      <h1>By Republic Day, teach a robot to raise the <span class="tri" aria-label="Tricolour"><span class="t">Tri</span><span class="c">col</span><span class="o">our</span></span></h1>
       <p class="lead">Nine cubes, five cameras, one wooden hill. Train a Franka Panda to build our flag on top of the hill, green, white and saffron, row by row, dodging every wall in its way. The fastest, smoothest and safest builder wins. You have until 26 January 2027.</p>
       <div class="btns">
         <a class="btn primary" href="https://colab.research.google.com/github/Aritra/raise26-challenge/blob/main/notebooks/student_colab.ipynb">Open the notebook in Colab</a>
