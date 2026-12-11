@@ -1,0 +1,11 @@
+team: kit-baseline
+members: [organisers]
+recurrent: false
+kit: true
+give_up: false
+approach: true
+canonical_frame: true
+mirror: true
+wrist_align: true
+max_row: 2
+placement_check: false

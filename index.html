@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RAISE'26 Tricolour Wall Challenge</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Teach a Franka Panda to build the Indian tricolour from nine cubes, from five camera feeds, around obstacles. Student kit, baseline and Colab notebook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (max 1080px) of full-width bands; the tricolour stripe is the only ornament. */
+:root {
+  --saffron: #f28a1e;
+  --green: #138808;
+  --navy: #0b1f4b;
+  --bg: #f7f8fb;
+  --surface: #ffffff;
+  --fg: #172036;
+  --muted: #59627a;
+  --line: #dfe3ec;
+  --accent: #0b1f4b;
+  --accent-fg: #ffffff;
+  --code-bg: #0e1a38;
+  --code-fg: #dfe6f7;
+  --chip: #eef1f7;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1226; --surface: #121b33; --fg: #e6eaf4; --muted: #9aa3ba; --line: #24304f;
+    --accent: #f5a04a; --accent-fg: #1a1205; --code-bg: #070d1e; --code-fg: #dfe6f7; --chip: #1a2442;
+    --navy: #c9d4f2; --green: #3fb43a; --saffron: #f5a04a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1226; --surface: #121b33; --fg: #e6eaf4; --muted: #9aa3ba; --line: #24304f;
+  --accent: #f5a04a; --accent-fg: #1a1205; --code-bg: #070d1e; --code-fg: #dfe6f7; --chip: #1a2442;
+  --navy: #c9d4f2; --green: #3fb43a; --saffron: #f5a04a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 400 16px/1.6 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+img, video { max-width: 100%; display: block; }
+a { color: inherit; }
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.stripe { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 6px; }
+.stripe i:nth-child(1) { background: #ff9933; }
+.stripe i:nth-child(2) { background: #ffffff; box-shadow: inset 0 -1px 0 var(--line); }
+.stripe i:nth-child(3) { background: #138808; }
+
+/* nav */
+nav.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+nav.top .wrap { display: flex; align-items: center; gap: 20px; padding-block: 10px; }
+nav.top .brand { font: 800 15px/1 var(--font-display); letter-spacing: 0.02em; text-decoration: none; white-space: nowrap; }
+nav.top .links { display: flex; gap: 18px; overflow-x: auto; font-size: 14px; color: var(--muted); scrollbar-width: none; }
+nav.top .links a { text-decoration: none; white-space: nowrap; }
+nav.top .links a:hover { color: var(--fg); }
+
+/* type */
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; color: var(--navy); }
+h1 { font-size: clamp(2.2rem, 5.4vw, 3.9rem); line-height: 1.02; font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.01em; }
+h3 { font-size: 1.12rem; line-height: 1.25; font-weight: 700; }
+.eyebrow { font: 600 12px/1 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
+p { margin: 0; max-width: 66ch; }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 60ch; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+:not(pre) > code { background: var(--chip); padding: 1px 6px; border-radius: 4px; }
+.sa { color: var(--saffron); }
+
+section { padding-block: 64px; border-top: 1px solid var(--line); }
+section .head { display: grid; gap: 10px; margin-bottom: 28px; }
+
+/* hero */
+.hero { padding-block: 44px 56px; }
+.hero .grid { display: grid; grid-template-columns: 1fr; gap: 28px; }
+.hero .text { display: grid; gap: 18px; align-content: start; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 8px;
+  font: 600 15px/1 var(--font-body); text-decoration: none; border: 1px solid var(--line); background: var(--surface);
+}
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn:hover { filter: brightness(1.06); }
+.btn:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
+.facts b { color: var(--fg); font-weight: 600; }
+.video { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+.video video { width: 100%; height: auto; aspect-ratio: 1440 / 756; }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; max-width: none; }
+
+/* levels */
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.level { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.level .body { padding: 14px 16px 16px; display: grid; gap: 6px; align-content: start; }
+.level .tag { display: flex; align-items: baseline; justify-content: space-between; }
+.level .tag b { font: 800 13px/1 var(--font-display); letter-spacing: 0.06em; padding: 4px 8px; border-radius: 4px; color: #fff; }
+.level .tag span { font: 800 22px/1 var(--font-display); color: var(--navy); font-variant-numeric: tabular-nums; }
+.level video { aspect-ratio: 1440 / 756; width: 100%; background: #000; }
+
+/* steps */
+ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 14px; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: start; }
+ol.steps li::before {
+  content: counter(s); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--green); color: #fff; font: 700 15px/1 var(--font-display);
+}
+ol.steps li > div { display: grid; gap: 4px; min-width: 0; padding-top: 4px; }
+pre {
+  margin: 8px 0 0; background: var(--code-bg); color: var(--code-fg); padding: 14px 16px; border-radius: 8px;
+  overflow-x: auto; font: 400 13px/1.55 var(--font-mono);
+}
+pre .c { color: #8592b3; }
+
+.two { display: grid; grid-template-columns: 1fr; gap: 28px; }
+.two > * { min-width: 0; }
+@media (min-width: 860px) {
+  .hero .grid { grid-template-columns: 0.9fr 1.1fr; align-items: center; }
+  .two { grid-template-columns: 1fr 1fr; }
+  .two.wide-left { grid-template-columns: 1.15fr 0.85fr; }
+}
+
+/* tables */
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px/1.2 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* routes */
+.routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.route { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 18px; display: grid; gap: 10px; align-content: start; }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.flow span { background: var(--chip); padding: 4px 8px; border-radius: 4px; white-space: nowrap; }
+.flow span.you { background: var(--saffron); color: #1a1205; font-weight: 600; }
+.flow em { font-style: normal; color: var(--muted); }
+
+/* baseline numbers */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.stat { border-left: 3px solid var(--line); padding: 4px 0 4px 14px; }
+.stat b { display: block; font: 800 34px/1.05 var(--font-display); color: var(--navy); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); }
+.stat.l1 { border-color: var(--green); } .stat.l2 { border-color: var(--muted); } .stat.l3 { border-color: var(--saffron); }
+
+/* hints */
+.hints { display: grid; gap: 40px; }
+.hint { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center; }
+.hint > * { min-width: 0; }
+.hint .txt { display: grid; gap: 10px; }
+.hint .n { font: 700 12px/1 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--saffron); }
+.hint img, .hint video { border-radius: 8px; border: 1px solid var(--line); width: 100%; }
+@media (min-width: 860px) { .hint { grid-template-columns: 1fr 1.1fr; } .hint.flip .media { order: -1; } }
+
+.vs { display: grid; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.vs .row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; }
+.vs .bars { display: grid; gap: 4px; }
+.vs .bar { height: 18px; border-radius: 3px; display: flex; align-items: center; padding-left: 6px; font: 500 11.5px/1 var(--font-mono); color: #fff; white-space: nowrap; }
+.vs .a { background: var(--green); } .vs .b { background: #8a93a8; }
+.vs .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); }
+.vs .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+/* timeline */
+.timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+.timeline div { border-top: 4px solid var(--line); padding-top: 10px; display: grid; gap: 4px; }
+.timeline div.key { border-color: var(--saffron); }
+.timeline b { font: 700 15px/1.2 var(--font-display); color: var(--navy); }
+.timeline span { font-size: 14px; color: var(--muted); }
+
+details { border-bottom: 1px solid var(--line); padding-block: 14px; }
+details summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+details summary::after { content: "+"; color: var(--muted); font-weight: 400; }
+details[open] summary::after { content: "\2013"; }
+details p { margin-top: 8px; color: var(--muted); }
+
+footer { border-top: 1px solid var(--line); padding-block: 28px 40px; font-size: 14px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+<nav class="top" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">RAISE'26 <span class="sa">Tricolour</span> Wall</a>
+    <div class="links">
+      <a href="#start">Get started</a>
+      <a href="#task">Task</a>
+      <a href="#inputs">Inputs</a>
+      <a href="#scoring">Scoring</a>
+      <a href="#baseline">Baseline</a>
+      <a href="#hints">Hints</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap grid">
+    <div class="text">
+      <div class="eyebrow">RAISE'26 · BITS Pilani, Hyderabad Campus · Robot learning challenge</div>
+      <h1>Teach a robot to build the <span class="sa">Tricolour</span> wall</h1>
+      <p class="lead">A simulated Franka Panda has to stack nine cubes into the Indian flag: green row, white row, saffron row. It sees the table only through five cameras, and some scenes put walls in its way. Build the controller that does it fastest, smoothest and safest.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://colab.research.google.com/github/Aritra/raise26-challenge/blob/main/notebooks/student_colab.ipynb">Open the notebook in Colab</a>
+        <a class="btn" href="https://github.com/Aritra/raise26-challenge/archive/refs/heads/main.zip">Download the kit (.zip)</a>
+        <a class="btn" href="https://github.com/Aritra/raise26-challenge/blob/main/kit/RULES.md">Rules</a>
+      </div>
+      <div class="facts">
+        <span><b>18 Dec 2026</b> workshop and kit release</span>
+        <span><b>MuJoCo</b> · MJX · PPO · ONNX</span>
+        <span><b>30</b> hidden test scenes</span>
+      </div>
+    </div>
+    <figure style="margin:0">
+      <div class="video">
+        <video src="media/hero_l3.mp4" poster="media/hero_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="The kit baseline building the full wall around obstacle walls, seen by five cameras and the planning view"></video>
+      </div>
+      <figcaption>The kit baseline on a practice L3 scene (3x speed): four corner cameras, the bird's-eye camera, and the 3D map and path it plans from the images.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+<section id="start">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Get started</div>
+      <h2>From zero to a scored policy in one notebook</h2>
+      <p class="muted">Everything runs in Google Colab. You need a Google account; a GPU runtime is needed only for training.</p>
+    </div>
+    <div class="two wide-left">
+      <ol class="steps">
+        <li><div><h3>Open the notebook</h3><p>Click <b>Open the notebook in Colab</b> above. For training, choose <i>Runtime → Change runtime type → GPU</i>.</p></div></li>
+        <li><div><h3>Run the setup cell</h3><p>It clones the kit, installs the pinned packages and switches MuJoCo to headless rendering.</p></div></li>
+        <li><div><h3>Explore a scene</h3><p>Make practice scenes from any seed, look at the five camera feeds, the calibration, the robot readings and the reach map.</p></div></li>
+        <li><div><h3>Run the baseline</h3><p>Watch the pretrained baseline build the wall, then score it on practice scenes with the same scorer the organisers use.</p></div></li>
+        <li><div><h3>Build your own</h3><p>Retrain the skill with PPO, replace any module with your own network, or train one end-to-end policy from the cameras.</p></div></li>
+        <li><div><h3>Export and check</h3><p>Export to ONNX, run the validator, and package <code>policy.onnx</code> with <code>policy.yaml</code>. The submission portal opens after the workshop.</p></div></li>
+      </ol>
+      <div style="display:grid; gap:14px; align-content:start; min-width:0">
+        <h3>Prefer your own machine?</h3>
+        <pre><span class="c"># Python 3.13, Linux, NVIDIA GPU for training</span>
+git clone https://github.com/Aritra/raise26-challenge.git
+cd raise26-challenge
+pip install -r requirements.txt
+export MUJOCO_GL=egl          <span class="c"># headless</span>
+
+<span class="c"># score the pretrained baseline on practice scenes</span>
+python -m raise26_challenge.suite kit/pretrained/submission \
+    --scenes practice --out runs/baseline --jobs 8
+
+<span class="c"># check a submission folder before you send it</span>
+python -m raise26_challenge.validate my_submission/</pre>
+        <p class="small muted">The kit README has the full tour: <a href="https://github.com/Aritra/raise26-challenge/blob/main/kit/README.md">kit/README.md</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="task">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">The task</div>
+      <h2>Three levels, one wall</h2>
+      <p class="muted">Nine 4 cm cubes (3 green, 3 white, 3 saffron) lie at random on the table. The wooden platform moves and turns from scene to scene. The wall goes on the platform, cubes touching, at a 40 mm pitch.</p>
+    </div>
+    <div class="levels">
+      <article class="level">
+        <video src="media/level1.mp4" poster="media/level1_poster.jpg" muted loop playsinline controls preload="none" aria-label="Level 1: bottom row"></video>
+        <div class="body">
+          <div class="tag"><b style="background:#138808">L1</b><span>20%</span></div>
+          <h3>Bottom row</h3>
+          <p class="small muted">Three green cubes, no obstacles. Baseline at 2x speed.</p>
+        </div>
+      </article>
+      <article class="level">
+        <video src="media/level2.mp4" poster="media/level2_poster.jpg" muted loop playsinline controls preload="none" aria-label="Level 2: full wall"></video>
+        <div class="body">
+          <div class="tag"><b style="background:#59627a">L2</b><span>30%</span></div>
+          <h3>Full wall</h3>
+          <p class="small muted">All nine cubes, three rows, no obstacles. Baseline at 4x speed.</p>
+        </div>
+      </article>
+      <article class="level">
+        <video src="media/level3_skip.mp4" poster="media/level3_skip_poster.jpg" muted loop playsinline controls preload="none" aria-label="Level 3: full wall with obstacles"></video>
+        <div class="body">
+          <div class="tag"><b style="background:#d9771a">L3</b><span>50%</span></div>
+          <h3>Full wall, obstacles</h3>
+          <p class="small muted">Walls up to 0.5 m, windows, V-notches, T, U and L sections. Some cubes cannot be reached at all. Baseline at 3x speed.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="inputs">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">What your policy gets</div>
+      <h2>Five cameras, the robot's own readings, and a published calibration</h2>
+      <p class="muted">Your network runs at 50 Hz (every 0.02 s) for up to 300 s. It never sees where the cubes, the platform or the obstacles really are; it has to find them in the images.</p>
+    </div>
+    <div class="two">
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Name</th><th>What</th><th>Shape</th></tr></thead>
+          <tbody>
+            <tr><td><code>images</code></td><td>bird's-eye + four corner cameras, RGB, lens-distorted like real cameras</td><td class="mono small">1×5×480×640×3</td></tr>
+            <tr><td><code>proprio</code></td><td>joint angles, velocities, torques and targets, gripper, hand pose, previous action, time</td><td class="mono small">1×48</td></tr>
+            <tr><td><code>rows</code></td><td>rows the scene asks for: 1 (L1) or 3</td><td class="mono small">1×1</td></tr>
+            <tr><td><code>state_in</code></td><td>your own memory, optional, up to 1024 floats</td><td class="mono small">1×R</td></tr>
+            <tr><td><code>action</code> (out)</td><td>7 joint-target changes (up to 0.04 rad per step) + gripper</td><td class="mono small">1×8</td></tr>
+            <tr><td><code>finished</code> (out)</td><td>a logit; above 0 ends the episode</td><td class="mono small">1×1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:grid; gap:12px; align-content:start">
+        <h3>Published for your design</h3>
+        <ul class="muted" style="margin:0; padding-left:18px; display:grid; gap:6px">
+          <li><b style="color:var(--fg)">Camera calibration</b>: intrinsics <code>K</code>, lens distortion (OpenCV k1 k2 p1 p2 k3), extrinsics, and for all 10 camera pairs the relative pose, baseline, essential and fundamental matrices.</li>
+          <li><b style="color:var(--fg)">Robot</b>: base pose, joint limits, gripper range, start pose.</li>
+          <li><b style="color:var(--fg)">Space</b>: table, cube, platform and slot geometry, obstacle shapes and heights, randomisation ranges.</li>
+          <li><b style="color:var(--fg)">Reach map</b>: where the gripper can point straight down, for four hand yaws.</li>
+        </ul>
+      </div>
+    </div>
+    <figure style="margin:28px 0 0">
+      <img src="media/lens_corner.jpg" alt="A corner camera feed with barrel distortion next to the same image after undistortion" loading="lazy" style="border-radius:8px; border:1px solid var(--line)">
+      <figcaption>Left: a corner camera feed as your policy receives it. Right: the same image after <code>cv2.undistort(img, K, dist)</code> with the published calibration. The white grid is drawn on top for reference; watch the wall edges straighten.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="routes">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Two ways to submit</div>
+      <h2>End to end, or build on the kit</h2>
+      <p class="muted">Only ONNX networks run on the evaluator, on the CPU, single-threaded. No team Python code runs there.</p>
+    </div>
+    <div class="routes">
+      <div class="route">
+        <h3>Route A: your own policy</h3>
+        <div class="flow"><span>5 cameras</span><em>+</em><span>robot readings</span><em>→</em><span class="you">your ONNX network</span><em>→</em><span>arm + gripper</span></div>
+        <p class="small muted">One network, or one graph chaining several, drives the whole episode. A learned obstacle map, a planner network and a tracking policy all count, as long as they are inside the ONNX file. Set <code>kit: false</code>.</p>
+      </div>
+      <div class="route">
+        <h3>Route B: the kit pipeline</h3>
+        <div class="flow"><span>kit perception</span><em>→</em><span>task planner</span><em>→</em><span>motion planner</span><em>→</em><span class="you">your skill network</span></div>
+        <p class="small muted">The evaluator runs its own pinned copy of the kit's perception and planners; your network does the per-cube grasp, carry and place. This is how the baseline works. Set <code>kit: true</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="scoring">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Scoring</div>
+      <h2>Ranked scene by scene</h2>
+      <p class="muted">There is no maximum score. In every hidden scene, teams are ranked on each metric (best 1, worst 0), the ranks are weighted and added, and safety penalties are subtracted. Full details in the <a href="https://github.com/Aritra/raise26-challenge/blob/main/kit/RULES.md">rules</a>.</p>
+    </div>
+    <div class="two wide-left">
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Metric</th><th>What counts</th><th class="num">Weight</th></tr></thead>
+          <tbody>
+            <tr><td>Placement</td><td>right colour in the right slot, within 10 mm and 10°, wall still for 2 s</td><td class="num"><b>30</b></td></tr>
+            <tr><td>Compactness</td><td>how tightly the placed cubes sit</td><td class="num"><b>20</b></td></tr>
+            <tr><td>Time</td><td>control steps per placed cube</td><td class="num"><b>15</b></td></tr>
+            <tr><td>Efficiency</td><td>joint energy (J) per placed cube</td><td class="num"><b>15</b></td></tr>
+            <tr><td>Smoothness</td><td>mean squared change of the action between steps</td><td class="num"><b>20</b></td></tr>
+            <tr><td>Safety</td><td>arm touching obstacles, cubes off the table, joint limits, pressing on the table</td><td class="num"><b>−</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:grid; gap:12px; align-content:start">
+        <h3>Things to know</h3>
+        <ul class="muted" style="margin:0; padding-left:18px; display:grid; gap:6px">
+          <li>A team that places no cube in a scene gets the worst rank on every metric of that scene.</li>
+          <li>Levels count <b style="color:var(--fg)">20 / 30 / 50%</b>, whatever the number of scenes per level.</li>
+          <li>Safety points are scaled by 0.1: one second of arm–obstacle contact costs 5 points of the 100 a scene is worth. Penalties can only lower a score.</li>
+          <li>The hidden set has <b style="color:var(--fg)">30 scenes</b> (6 L1, 6 L2, 18 L3), drawn from the same generator as the practice scenes and identical for every team.</li>
+          <li>Scoring is deterministic: same policy, same scenes, same numbers.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="baseline">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">The baseline to beat</div>
+      <h2>What the kit already does</h2>
+      <p class="muted">Classical vision builds a 3D obstacle map from the five cameras, a path planner routes around it, and a small PPO policy (trained in MJX on thousands of parallel scenes) follows the path to grasp, carry and place each cube. It ships pretrained in <code>kit/pretrained/</code>, with its training script.</p>
+    </div>
+    <div class="stats">
+      <div class="stat l1"><b>83%</b><span>cubes placed, L1 (hidden set)</span></div>
+      <div class="stat l2"><b>70%</b><span>cubes placed, L2 (hidden set)</span></div>
+      <div class="stat l3"><b>48%</b><span>cubes placed, L3 (hidden set)</span></div>
+      <div class="stat"><b>62%</b><span>level-weighted placement</span></div>
+    </div>
+    <p class="small muted" style="margin-top:16px">Measured on the 30 hidden scenes; on the 60 practice scenes (seeds 100–159) it places 86%, 67% and 54%. It is correct, not efficient: there is plenty of room in time, energy, smoothness and safety.</p>
+  </div>
+</section>
+
+<section id="hints">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Hints</div>
+      <h2>Where the points are</h2>
+      <p class="muted">Lessons from building the baseline.</p>
+    </div>
+    <div class="hints">
+
+      <div class="hint">
+        <div class="txt">
+          <div class="n">Hint 1 · Smoothness</div>
+          <h3>Placing more cubes is not enough</h3>
+          <p class="muted">We trained a version that placed more cubes than the shipped baseline on every practice set. It still lost the head-to-head, because its actions changed a little more from step to step and it brushed the walls more often. Ranks reward small, consistent differences: a slightly smoother policy takes the smoothness rank in almost every scene. Penalise action changes and wall contact from the start of training.</p>
+        </div>
+        <div class="media">
+          <div class="vs" role="img" aria-label="Shipped baseline versus a later version on 60 practice scenes: placement 64 vs 70 percent, smoothness 0.206 vs 0.224, head-to-head score 2447 vs 1992">
+            <div class="legend"><span><i class="a" style="background:var(--green)"></i>shipped baseline</span><span><i style="background:#8a93a8"></i>later version</span></div>
+            <div class="row"><span>Cubes placed<br><span class="muted">higher is better</span></span><div class="bars"><div class="bar a" style="width:91%">64%</div><div class="bar b" style="width:100%">70%</div></div></div>
+            <div class="row"><span>Action change<br><span class="muted">lower is better</span></span><div class="bars"><div class="bar a" style="width:92%">0.206</div><div class="bar b" style="width:100%">0.224</div></div></div>
+            <div class="row"><span>Score, head to head<br><span class="muted">higher is better</span></span><div class="bars"><div class="bar a" style="width:100%">2447</div><div class="bar b" style="width:81%">1992</div></div></div>
+            <p class="small muted">60 practice scenes, scored with the kit scorer.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hint flip">
+        <div class="txt">
+          <div class="n">Hint 2 · Traps</div>
+          <h3>Know when to give up on a cube</h3>
+          <p class="muted">L3 scenes hide cubes the arm cannot reach: inside a box, behind a tall wall, or outside the workspace. Time and energy are counted per placed cube, so every second spent on an impossible cube makes both worse. Check reachability first: the reach map tells you where the gripper can point straight down. The L3 clip above shows the baseline skipping three unreachable cubes and finishing early.</p>
+        </div>
+        <div class="media">
+          <video src="media/reach_envelope.mp4" poster="media/reach_envelope_poster.jpg" muted loop playsinline controls preload="none" aria-label="Orbit around the robot's reach envelope over the table"></video>
+          <figcaption>The reach envelope over the table, from the kit's reach map.</figcaption>
+        </div>
+      </div>
+
+      <div class="hint">
+        <div class="txt">
+          <div class="n">Hint 3 · Seeing in 3D</div>
+          <h3>A tight obstacle map opens up paths</h3>
+          <p class="muted">The baseline builds a 3D height map from the blue walls seen in all five calibrated cameras. Its first version was too cautious: it filled in space hidden behind the robot and the cubes, so free paths looked blocked, and it planned only 7 of 9 transfers on one scene and none on another. Treating those hidden pixels carefully brought it to 9 of 9 and 8 of 9. Judge your map by the paths it allows, not by how many cells it gets right.</p>
+        </div>
+        <div class="media">
+          <img src="media/obstacle_map.jpg" alt="True obstacles, an outline-only map and the multi-camera map, with the planned transfers for two scenes" loading="lazy">
+          <figcaption>Left to right: true obstacles, first map, improved map (colour is height). Lines are planned cube transfers; red crosses are transfers the planner could not route.</figcaption>
+        </div>
+      </div>
+
+      <div class="hint flip">
+        <div class="txt">
+          <div class="n">Hint 4 · Variety</div>
+          <h3>Train on scenes you have never seen</h3>
+          <p class="muted">The hidden scenes come from the same generator as the practice scenes, so make thousands of your own: any seed, any level. Randomise wall shapes, heights, cube poses and the platform pose, and add sensor noise, so the policy cannot memorise a layout.</p>
+        </div>
+        <div class="media">
+          <img src="media/birdseye_variety.jpg" alt="Four bird's-eye views of different practice scenes" loading="lazy">
+          <figcaption>Bird's-eye views of four practice scenes.</figcaption>
+        </div>
+      </div>
+
+      <div class="hint">
+        <div class="txt">
+          <div class="n">Hint 5 · Placing</div>
+          <h3>Place, do not drop</h3>
+          <p class="muted">A cube let go a few millimetres high, or turned by a few degrees, can push its neighbour out of tolerance, and a wall that is still moving after the 2 s settle scores nothing for placement and compactness. Release just above the slot, with the fingers closing across the row, and lift straight up.</p>
+        </div>
+        <div class="media">
+          <img src="media/perception_overlay.jpg" alt="Bird's-eye view with the kit's cube and platform detections drawn on top" loading="lazy">
+          <figcaption>Kit perception on the bird's-eye camera: cube colour, position and yaw, and the platform.</figcaption>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="timeline">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Timeline</div>
+      <h2>Key dates</h2>
+    </div>
+    <div class="timeline">
+      <div class="key"><b>18 Dec 2026</b><span>Workshop at BITS Hyderabad; kit v1.0 released</span></div>
+      <div><b>Late Dec</b><span>Hidden-scene scorer and leaderboard go live</span></div>
+      <div><b>Early Jan 2027</b><span>Real-time runner announced (about 20 ms per step, actuator delay, sensor noise)</span></div>
+      <div class="key"><b>~15 Jan 2027</b><span>Submission deadline</span></div>
+      <div><b>~22 Jan 2027</b><span>Evaluation day: live showcase and replays</span></div>
+    </div>
+    <p class="small muted" style="margin-top:14px">Dates after 18 December are provisional and will be confirmed at the workshop.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">FAQ</div>
+      <h2>Questions</h2>
+    </div>
+    <div style="max-width:820px">
+      <details><summary>Do I have to use the kit's perception and planners?</summary><p>No. You can submit one end-to-end network from the cameras (Route A), or keep the kit pipeline and submit only the per-cube skill (Route B). Every module you replace must be inside your ONNX file.</p></details>
+      <details><summary>Can I use simulator ground truth for training?</summary><p>Yes. Labels from the simulator, a privileged critic or imitation of a scripted controller are all fine during training. At evaluation your network only gets the inputs listed above.</p></details>
+      <details><summary>Do I need my own GPU?</summary><p>No. Exploring scenes, scoring and packaging run on Colab's standard runtime; training needs a GPU runtime. Longer training runs go faster on a bigger GPU if you have one.</p></details>
+      <details><summary>How do I know my submission will run on the evaluator?</summary><p>Run <code>python -m raise26_challenge.validate &lt;folder&gt;</code>. The evaluator runs the same checks: files, size (50 MB), opset 17, standard operators, input and output names and shapes, and a short dry run with finite outputs.</p></details>
+      <details><summary>Can I see the hidden scenes?</summary><p>No. They come from the same generator as the practice scenes, so any seed you generate is a fair practice scene. The baseline's numbers on the hidden set are published above so you know the starting point.</p></details>
+      <details><summary>Where do I ask questions?</summary><p>Open an issue on the <a href="https://github.com/Aritra/raise26-challenge/issues">kit repository</a>. Rule clarifications are published to all teams.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>RAISE'26 Tricolour Wall Challenge · BITS Pilani, Hyderabad Campus</span>
+    <span><a href="https://github.com/Aritra/raise26-challenge">Kit on GitHub</a> · <a href="https://github.com/Aritra/raise26-challenge/blob/main/kit/RULES.md">Rules</a> · MuJoCo, MJX, Brax, ONNX Runtime</span>
+  </div>
+</footer>
+<div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+</body>
+</html>

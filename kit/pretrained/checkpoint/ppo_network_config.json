@@ -1,0 +1,1 @@
+{"action_size": 10, "network_factory_kwargs": {"arch": "base", "init_std": 0.25}, "normalize_observations": true, "observation_size": {"privileged_state": {"shape": [135], "dtype": "unserializable object: float32"}, "state": {"shape": [86], "dtype": "unserializable object: float32"}}}

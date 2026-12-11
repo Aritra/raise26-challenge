@@ -1,0 +1,27 @@
+[project]
+name = "raise26-challenge"
+version = "0.0.1"
+description = "RAISE'26 Tricolour Wall Challenge: kit, baseline, scorer"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "mujoco==4.1.0",
+    "mujoco-mjx==4.1.0",
+    "playground==0.2.0",
+    "jax[cuda12]==0.12.1",
+    "brax==0.14.2",
+    "onnx==1.23.2",
+    "onnxruntime==1.32.0",
+    "opencv-python-headless==5.1.0.95",
+    "numpy==2.5.5",
+    "pyyaml",
+    "mediapy",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

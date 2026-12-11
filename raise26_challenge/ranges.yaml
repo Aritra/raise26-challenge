@@ -1,0 +1,26 @@
+# Published randomisation ranges (PROPOSAL until approved; frozen after 18 Dec 2026).
+# Units: metres, radians. Frame: world (Panda base at origin, table top z = 0, robot faces +x).
+
+cubes:
+  # Cubes are placed anywhere in this region (not a grid), uniformly at random, flat on the table.
+  region_x: [0.25, 0.80]
+  region_y: [-0.50, 0.50]
+  reach_radius: [0.35, 0.75]      # distance from the robot base (x, y) = (0, 0)
+  yaw: [0.0, 1.5707963]           # cubes are 90-deg symmetric
+  min_center_distance: 0.09       # room for open fingers between cubes
+  # half-extents (x, y) of the no-cube box around the stacking area: the wooden platform's
+  # footprint (0.118, 0.158) plus 0.05 m clearance for the open gripper.
+  stack_area_keepout: [0.17, 0.21]
+
+stack_area:
+  # Default pose (body `stack_area` in tricolour.xml; the training env still uses it).
+  pos: [0.55, 0.30]
+  platform_height: 0.1524        # top of the wooden platform (6 in) above the table
+  yaw: 0.0
+  # Episode scenes (organiser, 5 Dec: wall placement randomised; teams find it from the video).
+  # Ranges (organiser, 5 Dec): centre x and |y| uniform in these ranges, on the robot's left (+y) or right
+  # (-y) side with equal probability; yaw uniform (rad, +-15 deg). Every slot stays within reach.
+  random:
+    x: [0.50, 0.60]
+    abs_y: [0.24, 0.34]
+    yaw: [-0.2618, 0.2618]

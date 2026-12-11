@@ -1,0 +1,13 @@
+# Pinned runtime dependencies for the student kit (Colab / pip). Mirrors pyproject.toml
+# (tests/test_requirements.py keeps them in sync). Install: pip install -r requirements.txt
+mujoco==4.1.0
+mujoco-mjx==4.1.0
+playground==0.2.0
+jax[cuda12]==0.12.1
+brax==0.14.2
+onnx==1.23.2
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+numpy==2.5.5
+pyyaml
+mediapy
