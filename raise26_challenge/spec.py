@@ -1,4 +1,4 @@
-"""Team submission interface (PROPOSAL v0.2, 5 Dec 2026; frozen by 7 Dec, never changed after 18 Dec).
+"""Team submission interface (PROPOSAL v0.2, 5 Dec 2026; frozen by 7 Dec, never changed after 19 Dec).
 
 Organiser decisions (5 Dec): one policy per EPISODE (the whole wall), not per cube. Between the
 sensors and the motors everything is the team's design choice: one end-to-end network, or a

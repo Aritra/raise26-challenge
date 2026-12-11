@@ -5,7 +5,7 @@ Organiser decisions (2026-12-02), see docs/STATUS.md:
   safety penalties are subtracted.
   compactness = bounding-box ratio (definition below).
 
-Values marked PROPOSAL still need organiser approval and must not change after 18 Dec.
+Values marked PROPOSAL still need organiser approval and must not change after 19 Dec.
 """
 from __future__ import annotations
 

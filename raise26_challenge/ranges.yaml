@@ -1,4 +1,4 @@
-# Published randomisation ranges (PROPOSAL until approved; frozen after 18 Dec 2026).
+# Published randomisation ranges (PROPOSAL until approved; frozen after 19 Dec 2026).
 # Units: metres, radians. Frame: world (Panda base at origin, table top z = 0, robot faces +x).
 
 cubes:

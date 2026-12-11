@@ -3,7 +3,7 @@
 > **DRAFT, 10 Dec 2026.** Items marked **[TBC]** await an organiser decision. Every number below is
 > taken from the scoring code (`raise26_challenge/metrics.py`, `runner.py`, `scorer.py`,
 > `validate.py`). Code and rules are kept in sync. Rules and scoring are frozen with kit v1.0 on
-> 16 Dec 2026 and do not change after 18 Dec 2026 without an announced organiser decision.
+> 16 Dec 2026 and do not change after 19 Dec 2026 without an announced organiser decision.
 
 ## 1. The task
 
@@ -151,7 +151,7 @@ state pairing, a short dry run with finite outputs); a submission that fails the
 | date | |
 | --- | --- |
 | 16 Dec 2026 | kit v1.0 frozen (scoring, rules, interfaces) |
-| 18 Dec 2026 | workshop, kit released, challenge opens |
+| 19 Dec 2026 | workshop, kit released, challenge opens |
 | after the workshop | hidden-set scorer and leaderboard; a real-time runner (per-step deadline about 20 ms, actuator delay, sensor noise) may be added and will be announced before it counts |
-| ~15 Jan 2027 | submission deadline |
-| ~22 Jan 2027 | evaluation day |
+| 26 Jan 2027 (Republic Day) | submission deadline |
+| after 26 Jan 2027 | evaluation on the hidden scenes, results and showcase (date to be announced) |
