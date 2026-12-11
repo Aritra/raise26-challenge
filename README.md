@@ -5,7 +5,7 @@ tricolour, guided only by five camera feeds, around obstacles. This repository i
 kit: the MuJoCo scene, perception and planners, the training environment, a pretrained baseline,
 the local scorer and validator, and the Colab notebook.
 
-- **Challenge page:** https://aritra.github.io/raise26-challenge/
+- **Challenge page:** https://aritra.github.io/raise26-challenge-page/
 - **Start here:** [open the notebook in Colab](https://colab.research.google.com/github/Aritra/raise26-challenge/blob/main/notebooks/student_colab.ipynb)
 - **Kit tour:** [kit/README.md](kit/README.md)
 - **Rules and scoring:** [kit/RULES.md](kit/RULES.md)
