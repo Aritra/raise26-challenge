@@ -1,6 +1,6 @@
 """Run notebooks/student_colab.ipynb headless outside Colab (smoke test before Colab testing).
 
-Colab-only lines are replaced: `!git clone`, `!pip install`, the Drive mount and `%cd`. Other
+Colab-only lines are replaced: `!git clone`, `!pip install/uninstall`, the Drive mount and `%cd`. Other
 `!cmd` lines run through subprocess (with {var} substitution). `--skip-train` leaves out the PPO
 cells (section 5.2 and the route-B export). Images/videos are not displayed.
 
@@ -40,12 +40,14 @@ def to_python(nb, args, work: Path) -> str:
             if ln.rstrip().endswith("\\"):
                 cont = ln.rstrip()[:-1]; continue
             s = ln.strip(); ind = ln[:len(ln) - len(ln.lstrip())]
-            if "git clone" in s or "pip install" in s or s.startswith("%cd") or "nvidia-smi" in s:
+            if "git clone" in s or "pip install" in s or "pip uninstall" in s or s.startswith("%cd") or "nvidia-smi" in s:
                 lines.append(ind + "pass")
             elif "drive.mount" in s or "google.colab" in s:
                 lines.append(ind + "pass")
             elif s.startswith('DRIVE = "/content'):
                 lines.append(ind + f"DRIVE = {str(work)!r}")
+            elif s.startswith("LIVE_VIDEOS ="):
+                lines.append(ind + "LIVE_VIDEOS = True   # smoke: exercise the live recording path")
             elif s.startswith("KIT_DIR ="):
                 lines.append(ind + f"KIT_DIR = {str(ROOT)!r}")
             elif s.startswith("PRETRAINED_SUB ="):
